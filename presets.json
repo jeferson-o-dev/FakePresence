@@ -1,0 +1,21 @@
+{
+  "Far Far West (exemplo)": {
+    "clientId": "1437603706886426675",
+    "type": "0",
+    "details": "Lvl.1 - In Private Lobby",
+    "state": "Fácil",
+    "partyCurrent": "3",
+    "partyMax": "4",
+    "timerMode": "elapsed",
+    "timer": "06:00",
+    "largeImage": "",
+    "largeText": "",
+    "smallImage": "",
+    "smallText": "",
+    "button1Label": "",
+    "button1Url": "",
+    "button2Label": "",
+    "button2Url": ""
+  }
+}
+

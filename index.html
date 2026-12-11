@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discord Status Customizado</title>
+<style>
+  :root {
+    --bg: #1e1f22; --panel: #2b2d31; --panel2: #313338; --line: #3f4147;
+    --text: #dbdee1; --muted: #949ba4; --accent: #5865f2; --green: #23a55a; --red: #f23f42;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 "Segoe UI", system-ui, sans-serif; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start; }
+  @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } }
+  h1 { font-size: 20px; margin: 0 0 4px; } .sub { color: var(--muted); margin: 0 0 16px; }
+  fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 14px; padding: 12px 14px 14px; background: var(--panel); }
+  legend { padding: 0 6px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; font-weight: 700; }
+  .row { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; } .row.one { grid-template-columns: 1fr; } .row.three { grid-template-columns: 1fr 1fr 1fr; }
+  label { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin: 8px 0 4px; }
+  input, select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font: inherit; }
+  input:focus, select:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  button { background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: 9px 16px; font: inherit; font-weight: 600; cursor: pointer; }
+  button:hover { filter: brightness(1.1); } button:disabled { opacity: .5; cursor: default; }
+  button.ghost { background: var(--panel2); } button.danger { background: var(--red); } button.small { padding: 6px 10px; font-size: 12px; }
+  .status { margin-left: auto; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); } .dot.on { background: var(--green); } .dot.err { background: var(--red); }
+  #msg { margin-top: 10px; font-size: 13px; min-height: 18px; } #msg.err { color: #ff8a8c; } #msg.ok { color: #6fd39a; }
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; } .presets > div { flex: 1 1 140px; }
+
+  /* Preview estilo Discord */
+  .side { position: sticky; top: 24px; }
+  .card { background: #111214; border-radius: 8px; padding: 14px; border: 1px solid #1a1b1e; }
+  .card h4 { margin: 0 0 10px; font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; }
+  .act { display: flex; gap: 12px; }
+  .art { position: relative; width: 64px; height: 64px; flex: none; }
+  .art .big { width: 64px; height: 64px; border-radius: 8px; background: #3a3d44 center/cover; display: grid; place-items: center; color: #8b8f97; font-weight: 800; font-size: 20px; }
+  .art .small { position: absolute; right: -6px; bottom: -6px; width: 22px; height: 22px; border-radius: 50%; background: #3a3d44 center/cover; border: 3px solid #111214; box-sizing: content-box; }
+  .info { min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+  .info .t { font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .info .l { color: #b5bac1; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .info .meta { display: flex; gap: 10px; align-items: center; color: #b5bac1; font-size: 13px; }
+  .info .time { color: var(--green); font-weight: 600; }
+  .btns { display: grid; gap: 8px; margin-top: 12px; }
+  .btns div { background: #2b2d31; border: 1px solid #3f4147; border-radius: 4px; text-align: center; padding: 7px; font-weight: 600; font-size: 13px; }
+  .note { color: var(--muted); font-size: 12px; margin-top: 10px; }
+  #gameResults { display: grid; gap: 2px; margin-top: 4px; }
+  #gameResults .g { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 6px; cursor: pointer; background: var(--panel2); }
+  #gameResults .g:hover { background: #404249; }
+  #gameResults img, #gameResults .ph { width: 28px; height: 28px; border-radius: 6px; background: #3a3d44; flex: none; }
+  #gameResults small { color: var(--muted); margin-left: auto; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main>
+    <h1>Discord Status Customizado</h1>
+    <p class="sub">Monte o status do seu perfil: jogo, atividade, tempo, grupo e botões.</p>
+
+    <fieldset>
+      <legend>Aplicativo</legend>
+      <label for="gameSearch">Buscar jogo (lista pública do Discord, +25 mil jogos)</label>
+      <input id="gameSearch" placeholder="digite o nome do jogo… ex: Far Far West" autocomplete="off">
+      <div id="gameResults"></div>
+      <label for="clientId">Application ID <span style="font-weight:400">(define o nome do jogo que aparece no status)</span></label>
+      <input id="clientId" inputmode="numeric" placeholder="ex: 1437603706886426675">
+      <div class="hint">Use a busca acima para preencher sozinho, ou crie o seu em discord.com/developers/applications → New Application (o nome que você der = nome no status).</div>
+      <div class="row" style="margin-top:6px">
+        <div><label for="type">Tipo de atividade</label>
+          <select id="type"><option value="0">Jogando</option><option value="2">Ouvindo</option><option value="3">Assistindo</option><option value="5">Competindo</option></select></div>
+        <div><label for="previewName">Nome (só para a prévia)</label><input id="previewName" placeholder="preenchido automático ao iniciar" disabled></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Texto</legend>
+      <div class="row">
+        <div><label for="details">Linha 1 (detalhes)</label><input id="details" maxlength="128" placeholder="Lvl.1 - In Private Lobby"></div>
+        <div><label for="state">Linha 2 (estado)</label><input id="state" maxlength="128" placeholder="Fácil"></div>
+      </div>
+      <div class="row">
+        <div><label for="partyCurrent">Grupo: atual</label><input id="partyCurrent" type="number" min="1" placeholder="3"></div>
+        <div><label for="partyMax">Grupo: máximo</label><input id="partyMax" type="number" min="1" placeholder="4"></div>
+      </div>
+      <div class="hint">Com os dois preenchidos aparece "(3 de 4)" ao lado da linha 2. Deixe vazio para não mostrar.</div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Tempo</legend>
+      <div class="row">
+        <div><label for="timerMode">Modo</label>
+          <select id="timerMode"><option value="elapsed">Tempo decorrido (cronômetro subindo)</option><option value="remaining">Tempo restante (contagem regressiva)</option><option value="none">Sem tempo</option></select></div>
+        <div><label for="timer">Começar em (mm:ss ou h:mm:ss)</label><input id="timer" placeholder="06:00"></div>
+      </div>
+      <div class="hint">Ex.: "06:00" mostra o jogo como se você já estivesse há 6 minutos. Um número sozinho conta como minutos. O cronômetro reinicia neste valor toda vez que você clicar em Iniciar/Atualizar.</div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Imagens</legend>
+      <div class="row">
+        <div><label for="largeImage">Imagem grande (chave ou URL)</label><input id="largeImage" placeholder="logo  ou  https://…/capa.png"></div>
+        <div><label for="largeText">Texto ao passar o mouse</label><input id="largeText"></div>
+        <div><label for="smallImage">Imagem pequena (chave ou URL)</label><input id="smallImage"></div>
+        <div><label for="smallText">Texto ao passar o mouse</label><input id="smallText"></div>
+      </div>
+      <div class="hint">"Chave" é o nome de uma imagem enviada em Rich Presence → Art Assets no seu aplicativo. Também funciona link direto (https) de imagem.</div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Botões (até 2)</legend>
+      <div class="row">
+        <div><label for="button1Label">Botão 1 — texto</label><input id="button1Label" maxlength="32"></div>
+        <div><label for="button1Url">Botão 1 — link</label><input id="button1Url" placeholder="https://"></div>
+        <div><label for="button2Label">Botão 2 — texto</label><input id="button2Label" maxlength="32"></div>
+        <div><label for="button2Url">Botão 2 — link</label><input id="button2Url" placeholder="https://"></div>
+      </div>
+      <div class="hint">Os botões não aparecem para você mesmo no seu perfil — só para os outros. Isso é normal.</div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Presets</legend>
+      <div class="presets">
+        <div><label for="presetSel">Carregar</label><select id="presetSel"><option value="">—</option></select></div>
+        <div><label for="presetName">Salvar como</label><input id="presetName" placeholder="nome do preset"></div>
+        <button class="ghost small" id="loadPreset">Carregar</button>
+        <button class="ghost small" id="savePreset">Salvar</button>
+        <button class="ghost small" id="delPreset">Excluir</button>
+      </div>
+    </fieldset>
+
+    <div class="actions">
+      <button id="startBtn">Iniciar / Atualizar</button>
+      <button id="stopBtn" class="danger">Parar</button>
+      <div class="status"><span class="dot" id="dot"></span><span id="statusTxt">Desconectado</span></div>
+    </div>
+    <div id="msg"></div>
+  </main>
+
+  <aside class="side">
+    <div class="card" id="card">
+      <h4><span id="pvHeader">Jogando</span><span style="color:#949ba4">⋯</span></h4>
+      <div class="act">
+        <div class="art"><div class="big" id="pvBig"></div><div class="small" id="pvSmall" hidden></div></div>
+        <div class="info">
+          <div class="t" id="pvTitle">Nome do jogo</div>
+          <div class="l" id="pvDetails"></div>
+          <div class="meta"><span class="l" id="pvState"></span><span class="time" id="pvTime"></span></div>
+        </div>
+      </div>
+      <div class="btns" id="pvBtns"></div>
+    </div>
+    <div class="note">Prévia aproximada. O Discord sempre mostra o status para os outros; para você mesmo, alguns detalhes (como botões) ficam ocultos.</div>
+  </aside>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const FIELDS = ['clientId','type','details','state','partyCurrent','partyMax','timerMode','timer','largeImage','largeText','smallImage','smallText','button1Label','button1Url','button2Label','button2Url'];
+const HEADERS = { 0: 'Jogando', 2: 'Ouvindo', 3: 'Assistindo', 5: 'Competindo em' };
+
+function parseTime(s) {
+  s = String(s || '').trim(); if (!s) return 0;
+  const parts = s.split(':').map((p) => Number(p));
+  if (parts.some((n) => !Number.isFinite(n) || n < 0)) return NaN;
+  if (parts.length === 1) return parts[0] * 60;
+  if (parts.length === 2) return parts[0] * 60 + parts[1];
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  return NaN;
+}
+function fmt(sec) {
+  sec = Math.max(0, Math.floor(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  const p = (n) => String(n).padStart(2, '0');
+  return h ? `${h}:${p(m)}:${p(s)}` : `${p(m)}:${p(s)}`;
+}
+function getForm() {
+  const f = {}; FIELDS.forEach((k) => (f[k] = $(k).value));
+  return f;
+}
+function setForm(f) { FIELDS.forEach((k) => { if (f[k] !== undefined) $(k).value = f[k]; }); renderPreview(); }
+function payload() {
+  const f = getForm(); f.timerSeconds = parseTime(f.timer); return f;
+}
+
+/* ---- prévia ---- */
+let pvStart = Date.now(), appName = '';
+function renderPreview() {
+  const f = getForm();
+  $('pvHeader').textContent = HEADERS[f.type] || 'Jogando';
+  $('pvTitle').textContent = appName || 'Nome do jogo';
+  $('pvDetails').textContent = f.details; $('pvDetails').hidden = !f.details;
+  const party = (+f.partyCurrent >= 1 && +f.partyMax >= +f.partyCurrent) ? ` (${f.partyCurrent} de ${f.partyMax})` : '';
+  $('pvState').textContent = f.state ? f.state + party : party.trim(); $('pvState').hidden = !$('pvState').textContent;
+  const big = $('pvBig');
+  if (/^https?:\/\//i.test(f.largeImage)) { big.style.backgroundImage = `url("${f.largeImage.replace(/"/g, '%22')}")`; big.textContent = ''; }
+  else { big.style.backgroundImage = ''; big.textContent = (appName || 'G').slice(0, 2).toUpperCase(); }
+  const sm = $('pvSmall');
+  if (/^https?:\/\//i.test(f.smallImage)) { sm.hidden = false; sm.style.backgroundImage = `url("${f.smallImage.replace(/"/g, '%22')}")`; }
+  else sm.hidden = !f.smallImage;
+  $('pvBtns').innerHTML = '';
+  [[f.button1Label, f.button1Url], [f.button2Label, f.button2Url]].forEach(([l, u]) => {
+    if (l && /^https?:\/\//i.test(u)) { const d = document.createElement('div'); d.textContent = l; $('pvBtns').appendChild(d); }
+  });
+}
+function tick() {
+  const f = getForm(); const t = parseTime(f.timer); const el = $('pvTime');
+  if (f.timerMode === 'none' || Number.isNaN(t)) { el.textContent = ''; return; }
+  const run = (Date.now() - pvStart) / 1000;
+  el.textContent = f.timerMode === 'elapsed' ? '⏱ ' + fmt(t + run) : '⏱ ' + fmt(t - run) + ' restantes';
+}
+setInterval(tick, 1000);
+FIELDS.forEach((k) => $(k).addEventListener('input', () => { renderPreview(); if (['timer','timerMode'].includes(k)) { pvStart = Date.now(); } tick(); saveLocal(); }));
+
+function saveLocal() { localStorage.setItem('dsc_form', JSON.stringify(getForm())); }
+
+/* ---- API ---- */
+async function api(path, opts) {
+  const r = await fetch(path, opts); const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || 'Erro'), { data: j }); return j;
+}
+function showState(s, errMsg) {
+  const dot = $('dot'); dot.className = 'dot' + (errMsg ? ' err' : s.active ? ' on' : '');
+  $('statusTxt').textContent = s.active ? `Ativo${s.user ? ' como ' + (s.user.global_name || s.user.username) : ''}` : s.connected ? 'Conectado' : 'Desconectado';
+  const m = $('msg'); m.textContent = errMsg || s.message || ''; m.className = errMsg ? 'err' : s.active ? 'ok' : '';
+  if (s.appName) { appName = s.appName; $('previewName').value = s.appName; renderPreview(); }
+}
+$('startBtn').onclick = async () => {
+  const f = payload();
+  if (f.timerMode !== 'none' && Number.isNaN(f.timerSeconds)) return showState({}, 'Tempo inválido. Use mm:ss, por exemplo 06:00.');
+  $('startBtn').disabled = true;
+  try { pvStart = Date.now(); showState(await api('/api/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(f) })); saveLocal(); }
+  catch (e) { showState(e.data && e.data.state ? e.data.state : {}, e.message); }
+  $('startBtn').disabled = false;
+};
+$('stopBtn').onclick = async () => { try { showState(await api('/api/stop', { method: 'POST' })); } catch (e) { showState({}, e.message); } };
+
+/* ---- busca de jogos ---- */
+let gameTimer;
+$('gameSearch').addEventListener('input', () => {
+  clearTimeout(gameTimer);
+  const q = $('gameSearch').value.trim(); const box = $('gameResults');
+  if (q.length < 2) { box.innerHTML = ''; return; }
+  gameTimer = setTimeout(async () => {
+    box.textContent = 'Buscando… (na primeira vez baixa a lista, pode levar alguns segundos)';
+    try {
+      const list = await api('/api/games?q=' + encodeURIComponent(q));
+      box.innerHTML = '';
+      if (!list.length) { box.textContent = 'Nenhum jogo encontrado.'; return; }
+      list.forEach((g) => {
+        const d = document.createElement('div'); d.className = 'g';
+        const ic = g.icon ? document.createElement('img') : document.createElement('div');
+        if (g.icon) ic.src = `https://cdn.discordapp.com/app-icons/${g.id}/${g.icon}.png?size=64`; else ic.className = 'ph';
+        const n = document.createElement('span'); n.textContent = g.name;
+        const i = document.createElement('small'); i.textContent = g.id;
+        d.append(ic, n, i);
+        d.onclick = () => { $('clientId').value = g.id; appName = g.name; $('previewName').value = g.name; box.innerHTML = ''; $('gameSearch').value = g.name; renderPreview(); saveLocal(); };
+        box.appendChild(d);
+      });
+    } catch (e) { box.textContent = e.message; }
+  }, 350);
+});
+
+/* ---- presets ---- */
+let presets = {};
+function renderPresets() {
+  const sel = $('presetSel'); sel.innerHTML = '<option value="">—</option>';
+  Object.keys(presets).forEach((n) => { const o = document.createElement('option'); o.value = o.textContent = n; sel.appendChild(o); });
+}
+$('loadPreset').onclick = () => { const n = $('presetSel').value; if (n && presets[n]) { setForm(presets[n]); $('presetName').value = n; pvStart = Date.now(); saveLocal(); } };
+$('savePreset').onclick = async () => {
+  const name = $('presetName').value.trim(); if (!name) return showState({}, 'Dê um nome ao preset.');
+  presets = await api('/api/presets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, data: getForm() }) });
+  renderPresets(); $('presetSel').value = name;
+};
+$('delPreset').onclick = async () => {
+  const n = $('presetSel').value; if (!n) return;
+  presets = await api('/api/presets?name=' + encodeURIComponent(n), { method: 'DELETE' }); renderPresets();
+};
+
+/* ---- init ---- */
+(async () => {
+  try { setForm(JSON.parse(localStorage.getItem('dsc_form') || '{}')); } catch {}
+  try { presets = await api('/api/presets'); renderPresets(); } catch {}
+  try { showState(await api('/api/state')); } catch {}
+  renderPreview(); tick();
+})();
+</script>
+</body>
+</html>
